@@ -875,3 +875,20 @@ table tbody tr {
   }
 }
 
+/* Chart line draw-in (charts/AreaChart.tsx): traces the stroke once via
+   pathLength normalization while the gradient fades in beneath it. */
+@keyframes gp-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.gp-chart-line {
+  stroke-dasharray: 1;
+  animation: gp-draw 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-chart-line {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+

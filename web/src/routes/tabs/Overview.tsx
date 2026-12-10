@@ -5,7 +5,7 @@ import { Copy, Cpu, HardDrive, MemoryStick, AlertCircle } from "lucide-react";
 import type { GameServer, GameTemplate, PlayersResp } from "@/types";
 
 import { Card, CardHeader, CardContent, Alert } from "@heroui/react";
-import { Sparkline } from "@/components/ui/Sparkline";
+import { AreaChart } from "@/components/ui/charts/AreaChart";
 import { ServerActionsCard } from "@/components/server/ServerActionsCard";
 import { ServerStatusCard } from "@/components/server/ServerStatusCard";
 import { ServerSleepCard } from "@/components/server/ServerSleepCard";
@@ -356,7 +356,7 @@ function ResourceCard({
         <span className="text-muted">{icon}</span>
       </div>
       <div className="font-mono text-2xl font-bold text-foreground">{value}</div>
-      <Sparkline data={history} className={accentText} />
+      <AreaChart data={history} height={24} interactive={false} accentClass={accentText} />
       {progress !== undefined && (
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--default)]">
           <div
