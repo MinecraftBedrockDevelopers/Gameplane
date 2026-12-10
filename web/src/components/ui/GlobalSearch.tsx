@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { targetKey, targetLabel, targetSearch, useFleetServers, type FleetTarget } from "@/lib/fleet";
 import { useOptionalIntl } from "@/lib/i18n/format";
 import { MotionPanel } from "./MotionPanel";
+import { playCue } from "@/lib/sound";
 
 /**
  * GlobalSearch provides a server search dropdown with keyboard navigation.
@@ -135,7 +136,10 @@ export function GlobalSearch(): JSX.Element {
       <PopoverContent
         triggerRef={inputRef}
         isOpen={open && query.length > 0}
-        onOpenChange={setOpen}
+        onOpenChange={(open) => {
+          playCue(open ? "open" : "close");
+          setOpen(open);
+        }}
         isNonModal
         placement="bottom start"
         className="w-72 overflow-hidden rounded-md border border-border bg-background p-0 shadow-lg"

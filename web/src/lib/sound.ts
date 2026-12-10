@@ -110,3 +110,15 @@ export function preloadCue(cue: SoundCueId): void {
   if (!enabled) return;
   for (const file of SOUND_CUES[cue].files) createAudio(resolveUrl(file));
 }
+
+export type LifecycleVerbCue = "start" | "stop" | "restart" | "wake";
+
+/**
+ * Semantic cue for a server lifecycle verb (wired in ServerActionsCard):
+ * starting/restarting succeed audibly, stopping closes down, waking toggles on.
+ */
+export function lifecycleCue(verb: LifecycleVerbCue): SoundCueId {
+  if (verb === "stop") return "close";
+  if (verb === "wake") return "toggleOn";
+  return "success";
+}

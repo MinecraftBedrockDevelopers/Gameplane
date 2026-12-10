@@ -25,6 +25,7 @@ import { SAFE_MODE_SESSION_KEY } from "@/lib/useThemePreferences";
 import { CompactLanguagePicker } from "@/components/settings/CompactLanguagePicker";
 import type { LoginProvider } from "@/types";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { playCue } from "@/lib/sound";
 
 // IMPORTANT: This pre-auth surface must not display any internal
 // cluster metrics, server counts, hostnames, or version strings. The
@@ -88,6 +89,9 @@ export function LoginPage() {
       }
       await navigate({ to: "/" });
     } catch (e) {
+      // Rule 3 (login privacy): one generic error cue for every failure kind —
+      // the audio never reveals whether an account exists.
+      playCue("error");
       setErr(
         e instanceof APIError
           ? intl.formatMessage({ id: "web.routes.login.invalid_credentials", defaultMessage: "Invalid credentials", description: "Login: error shown when the username or password is rejected; deliberately generic" })
@@ -130,6 +134,7 @@ export function LoginPage() {
               className="space-y-4"
               onSubmit={(e) => {
                 e.preventDefault();
+                playCue("click");
                 void login(false);
               }}
             >

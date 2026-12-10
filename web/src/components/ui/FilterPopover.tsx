@@ -8,6 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useOptionalIntl } from "@/lib/i18n/format";
 import { MotionPanel } from "./MotionPanel";
+import { playCue } from "@/lib/sound";
 
 interface FilterPopoverProps {
   /**
@@ -90,7 +91,10 @@ export function FilterPopover({
 }: FilterPopoverProps) {
   const intl = useOptionalIntl();
   return (
-    <Popover isOpen={isOpen} onOpenChange={onOpenChange}>
+    <Popover isOpen={isOpen} onOpenChange={(open) => {
+      playCue(open ? "open" : "close");
+      onOpenChange(open);
+    }}>
       {triggerIsButton ? children : (
         <Popover.Trigger>
           {children}

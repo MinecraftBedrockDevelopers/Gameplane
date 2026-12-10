@@ -1,4 +1,5 @@
 import { useResourceClient, useResourceTarget, type ResourceTarget } from "@/lib/resourceTarget";
+import { playCue } from "@/lib/sound";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -32,6 +33,7 @@ export function DeleteServerDialog({
       onOpenChange(false);
       onDeleted?.();
     },
+    onError: () => playCue("error"),
   });
 
   return (

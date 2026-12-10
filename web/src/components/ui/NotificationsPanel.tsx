@@ -10,6 +10,7 @@ import { openEventStream, queryFilterForKind, type GameplaneEvent } from "@/lib/
 import { useFormat } from "@/lib/i18n/format";
 import { useOptionalIntl } from "@/lib/i18n/format";
 import { MotionPanel } from "./MotionPanel";
+import { playCue } from "@/lib/sound";
 
 interface Notice {
   id: number;
@@ -132,6 +133,7 @@ export function NotificationsPanel({ enabled = true }: NotificationsPanelProps):
     <Popover
       isOpen={open}
       onOpenChange={(newOpen) => {
+        playCue(newOpen ? "open" : "close");
         setOpen(newOpen);
         if (newOpen) {
           setUnread(0);

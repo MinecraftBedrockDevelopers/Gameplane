@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   SOUND_CUES,
   isSoundEnabled,
+  lifecycleCue,
   pickSampleIndex,
   playCue,
   preloadCue,
@@ -148,5 +149,14 @@ describe("preloadCue", () => {
     vi.stubGlobal("Audio", FakeAudio as unknown as typeof Audio);
     preloadCue("click");
     expect(FakeAudio.instances).toHaveLength(0);
+  });
+});
+
+describe("lifecycleCue", () => {
+  it("maps lifecycle verbs to semantic cues", () => {
+    expect(lifecycleCue("start")).toBe("success");
+    expect(lifecycleCue("restart")).toBe("success");
+    expect(lifecycleCue("stop")).toBe("close");
+    expect(lifecycleCue("wake")).toBe("toggleOn");
   });
 });
