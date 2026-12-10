@@ -7,6 +7,7 @@ import {
 import type { User } from "@/types";
 import { cn } from "@/lib/utils";
 import { AppearanceToggle, type AppearanceMode } from "./AppearanceToggle";
+import { SoundToggle } from "./SoundToggle";
 import { useOptionalIntl } from "@/lib/i18n/format";
 
 export interface SidebarNavItem {
@@ -36,6 +37,10 @@ export interface SidebarProps {
   onCustomizeTheme?: () => void;
   /** D4: true while a custom-colors theme is active — disables the footer AppearanceToggle. */
   isCustomColorsActive?: boolean;
+  /** Sound-effects preference state for the footer toggle (Phase 1 UI overhaul). */
+  soundEnabled?: boolean;
+  /** Called with the new value when the footer sound toggle is pressed. */
+  onSoundToggle?: (enabled: boolean) => void;
 }
 
 export function Sidebar({
@@ -52,6 +57,8 @@ export function Sidebar({
   onThemeChange,
   onCustomizeTheme,
   isCustomColorsActive = false,
+  soundEnabled = false,
+  onSoundToggle,
 }: SidebarProps) {
   const intl = useOptionalIntl();
   const { pathname } = useLocation();
@@ -171,6 +178,13 @@ export function Sidebar({
                 <Palette className="h-4 w-4" />
               </button>
             )}
+          </div>
+        )}
+
+        {/* Sound effects toggle row (Phase 1 UI overhaul) */}
+        {onSoundToggle && (
+          <div className="flex items-center justify-center gap-2">
+            <SoundToggle enabled={soundEnabled} onToggle={onSoundToggle} />
           </div>
         )}
 

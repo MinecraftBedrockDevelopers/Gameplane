@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Card } from "@heroui/react";
 import { cn } from "@/lib/utils";
+import { AnimatedNumber } from "./AnimatedNumber";
 
 // StatCard renders a stat value with label, optional icon, and optional sub-text.
 // Composes HeroUI Card with Gameplane brand tokens (accent, success, warning, danger, violet).
@@ -60,7 +61,7 @@ export function StatCard({
         )}
       </div>
       <div className="pt-2 font-sans text-2xl font-bold text-foreground">
-        {value}
+        {typeof value === "number" ? <AnimatedNumber value={value} /> : value}
       </div>
       {warning && (
         <div className="pt-2">

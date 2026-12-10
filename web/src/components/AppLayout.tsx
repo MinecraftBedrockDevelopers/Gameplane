@@ -27,6 +27,7 @@ import { NotificationsPanel } from "@/components/ui/NotificationsPanel";
 import { AppLoadingSkeleton } from "@/components/ui/AppLoadingSkeleton";
 import type { AppearanceMode } from "@/components/ui/AppearanceToggle";
 import { useDelayedLoading } from "@/lib/useDelayedLoading";
+import { useSoundPreferences } from "@/lib/useSoundPreferences";
 import {
   applyThemePreferences,
   DEFAULT_THEME_PREFERENCES,
@@ -114,6 +115,7 @@ export function AppLayout() {
   const matches = useMatches();
   const navigate = useNavigate();
   const [theme, setTheme, isCustomColorsActive] = useAppearance(me);
+  const { soundEnabled, setSoundEnabled } = useSoundPreferences();
   // Below `lg`, the fixed sidebar becomes an off-canvas drawer toggled by
   // the TopBar's hamburger button. Desktop (`lg`+) keeps the always-on
   // sidebar and never mounts the drawer.
@@ -262,6 +264,8 @@ export function AppLayout() {
             onThemeChange={setTheme}
             onCustomizeTheme={openThemeSettings}
             isCustomColorsActive={isCustomColorsActive}
+            soundEnabled={soundEnabled}
+            onSoundToggle={setSoundEnabled}
           />
         }
         topBar={
@@ -304,6 +308,8 @@ export function AppLayout() {
         onThemeChange={setTheme}
         onCustomizeTheme={openThemeSettings}
         isCustomColorsActive={isCustomColorsActive}
+        soundEnabled={soundEnabled}
+        onSoundToggle={setSoundEnabled}
       />
     </>
   );

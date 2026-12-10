@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, act } from "@testing-library/react";
 import { StatCard } from "./StatCard";
 
 describe("StatCard", () => {
@@ -108,5 +108,41 @@ describe("StatCard", () => {
     expect(screen.queryByText("Overcommitted")).not.toBeInTheDocument();
     expect(screen.getByText("fine").className).toContain("text-muted");
     expect(screen.getByText("fine").className).not.toContain("text-warning");
+  });
+});
+
+describe("StatCard animated numbers", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders numeric values through the animated-number span", () => {
+    render(<StatCard label="Players" value={42} />);
+    const value = screen.getByText("42");
+    expect(value.tagName).toBe("SPAN");
+  });
+
+  it("shows updated numeric values instantly under reduced motion", () => {
+    const query = {
+      get matches() {
+        return true;
+      },
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    };
+    vi.stubGlobal("matchMedia", vi.fn(() => query));
+
+    const { rerender } = render(<StatCard label="Players" value={10} />);
+    expect(screen.getByText("10")).toBeInTheDocument();
+
+    rerender(<StatCard label="Players" value={16} />);
+    act(() => undefined);
+    expect(screen.getByText("16")).toBeInTheDocument();
+    expect(screen.queryByText("10")).not.toBeInTheDocument();
+  });
+
+  it("renders non-numeric values as-is", () => {
+    render(<StatCard label="Storage" value="1.2 TB" />);
+    expect(screen.getByText("1.2 TB")).toBeInTheDocument();
   });
 });

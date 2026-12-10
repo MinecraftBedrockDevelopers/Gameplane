@@ -1,4 +1,6 @@
 import { useResourceClient, useResourceTarget, type ResourceTarget, resourceKey } from "@/lib/resourceTarget";
+import { playCue } from "@/lib/sound";
+import { useDialogSound } from "@/lib/useDialogSound";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -46,6 +48,7 @@ export function TransferServerDialog({
   const qc = useQueryClient();
   const [userId, setUserId] = useState("");
   const [popoverOpen, setPopoverOpen] = useState(false);
+  useDialogSound(open);
   const { data: server } = useQuery({
     queryKey: resourceKey(resourceTarget, "server", name, ns),
     queryFn: ({ signal }) => resourceClient.withSignal(signal).Servers.get(name, ns),
@@ -61,11 +64,13 @@ export function TransferServerDialog({
   const transfer = useMutation({
     mutationFn: () => Servers.transfer(name, Number(userId), ns),
     onSuccess: () => {
+      playCue("success");
       void qc.invalidateQueries({ queryKey: ["fleet"] });
       void qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "server", name, ns) });
       onOpenChange(false);
       onTransferred?.();
     },
+    onError: () => playCue("error"),
   });
 
   const selectedUser = users.find((u) => String(u.id) === userId);

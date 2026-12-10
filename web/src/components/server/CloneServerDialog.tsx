@@ -1,4 +1,6 @@
 import { useResourceClient, useResourceTarget, type ResourceTarget, serverLink, resourceKey } from "@/lib/resourceTarget";
+import { playCue } from "@/lib/sound";
+import { useDialogSound } from "@/lib/useDialogSound";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -70,9 +72,12 @@ export function CloneServerDialog({
     if (open) setNewName(`${sourceName.slice(0, 52)}-copy`);
   }
 
+  useDialogSound(open);
+
   const clone = useMutation({
     mutationFn: () => Servers.clone(sourceName, newName, ns),
     onSuccess: async (created) => {
+      playCue("success");
       void qc.invalidateQueries({ queryKey: ["fleet"] });
       await qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "servers") });
       await qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "my-servers") });
@@ -80,6 +85,7 @@ export function CloneServerDialog({
       onCloned?.();
       await nav(serverLink({ ...resourceTarget, name: created.metadata.name, namespace: created.metadata.namespace ?? resourceTarget.namespace }));
     },
+    onError: () => playCue("error"),
   });
 
   const valid = isValidK8sName(newName);

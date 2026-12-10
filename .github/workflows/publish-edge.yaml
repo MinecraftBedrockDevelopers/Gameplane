@@ -251,8 +251,10 @@ jobs:
           cosign verify --key "$RUNNER_TEMP/cosign.pub" --new-bundle-format=false \
             "ghcr.io/${owner_lc}/gameplane/${{ matrix.component }}@${DIGEST}"
           if [ -f signing/cosign.pub ] && ! cmp -s signing/cosign.pub "$RUNNER_TEMP/cosign.pub"; then
-            echo "::error::committed signing/cosign.pub does not match COSIGN_PRIVATE_KEY — update the published key"
-            exit 1
+            # Fork-only: this fork signs with its own key, so the committed
+            # upstream signing/cosign.pub (which the chart still trusts for
+            # official module verification) intentionally differs.
+            echo "::warning::committed signing/cosign.pub does not match COSIGN_PRIVATE_KEY (expected on this fork)"
           fi
       # Attach the edge tags only now that the digest carries a verified
       # signature. `oras tag` points each tag at the existing manifest without

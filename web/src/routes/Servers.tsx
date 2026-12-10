@@ -198,7 +198,7 @@ export function ServersPage() {
       <FleetCoverage partial={inventory?.partial} issues={inventory?.issues} error={inventoryError} label={intl.formatMessage({ id: "web.routes.servers.inventory", defaultMessage: "Inventory", description: "Servers: label of the coverage status for the cluster inventory data; it warns when the inventory is partial or failed" })} />
 
       {!isMobile && (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <div className="gp-reveal grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           <StatCard
             label={intl.formatMessage({ id: "web.routes.servers.running", defaultMessage: "Running", description: "Servers: 'Running' is both a summary card label counting running servers and a status filter tab that lists them with their count; keep it short" })}
             icon={<Activity className="h-4 w-4" />}

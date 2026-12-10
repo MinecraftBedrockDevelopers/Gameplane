@@ -9,6 +9,8 @@ import { Bell } from "lucide-react";
 import { openEventStream, queryFilterForKind, type GameplaneEvent } from "@/lib/sse";
 import { useFormat } from "@/lib/i18n/format";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { MotionPanel } from "./MotionPanel";
+import { playCue } from "@/lib/sound";
 
 interface Notice {
   id: number;
@@ -131,6 +133,7 @@ export function NotificationsPanel({ enabled = true }: NotificationsPanelProps):
     <Popover
       isOpen={open}
       onOpenChange={(newOpen) => {
+        playCue(newOpen ? "open" : "close");
         setOpen(newOpen);
         if (newOpen) {
           setUnread(0);
@@ -151,6 +154,7 @@ export function NotificationsPanel({ enabled = true }: NotificationsPanelProps):
         </div>
       </Popover.Trigger>
       <Popover.Content className="w-72 p-0">
+        <MotionPanel>
         <Card className="border-none shadow-lg">
           <div className="border-b border-divider px-3 py-2 text-xs font-medium text-default-500">{intl.formatMessage({ id: "web.components.ui.notifications_panel.recent_activity", defaultMessage: "Recent activity", description: "Notifications panel: heading at the top of the notifications list showing recent activity" })}</div>
           {notices.length === 0 ? (
@@ -173,6 +177,7 @@ export function NotificationsPanel({ enabled = true }: NotificationsPanelProps):
             </ul>
           )}
         </Card>
+        </MotionPanel>
       </Popover.Content>
     </Popover>
   );

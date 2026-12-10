@@ -58,6 +58,7 @@ import {
 
 import type { ActionParamDecl, GameServer, GameTemplate, ServerActionDecl, StatusReading } from "@/types";
 import { type LifecycleVerb } from "@/lib/endpoints";
+import { lifecycleCue, playCue } from "@/lib/sound";
 import { rconAvailable, resolveConsoleMode } from "@/lib/capabilities";
 import { APIError } from "@/lib/api";
 import { errorTextIntl } from "@/lib/errors";
@@ -169,7 +170,11 @@ export function ServerActionsCard({
 
   const lifecycle = useMutation({
     mutationFn: (verb: LifecycleVerb) => Servers.lifecycle(name, verb, ns),
-    onSuccess: () => qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "server", name, ns) }),
+    onSuccess: (_result, verb) => {
+      playCue(lifecycleCue(verb));
+      void qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "server", name, ns) });
+    },
+    onError: () => playCue("error"),
   });
 
   const run = useMutation<
@@ -179,6 +184,7 @@ export function ServerActionsCard({
   >({
     mutationFn: (vars) => Servers.runAction(name, { id: vars.action.id, params: vars.params }, ns),
     onSuccess: (resp, vars) => {
+      playCue("success");
       void qc.invalidateQueries({ queryKey: ["fleet"] });
       setActive(null);
       // Base sent-vs-output on the action's TRANSPORT, not on whether the
@@ -199,6 +205,7 @@ export function ServerActionsCard({
       return qc.invalidateQueries({ queryKey: resourceKey(resourceTarget, "server-status", name) });
     },
     onError: (err) => {
+      playCue("error");
       setActive(null);
       setStatus({ kind: "err", text: errMsg(err, intl) });
     },

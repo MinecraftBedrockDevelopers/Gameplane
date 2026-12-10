@@ -13,6 +13,9 @@ import {
 import { Button, Input } from "@heroui/react";
 import { AlertCircle } from "lucide-react";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { MotionPanel } from "./MotionPanel";
+import { playCue } from "@/lib/sound";
+import { useDialogSound } from "@/lib/useDialogSound";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -50,6 +53,8 @@ export function ConfirmDialog({
     if (open) setTyped("");
   }
 
+  useDialogSound(open);
+
   const matches = !confirmPhrase || typed === confirmPhrase;
 
   return (
@@ -57,6 +62,7 @@ export function ConfirmDialog({
       <AlertDialogBackdrop isDismissable={!busy} isKeyboardDismissDisabled={!!busy}>
         <AlertDialogContainer>
           <AlertDialogDialog className="w-[440px] max-w-[440px] gap-0 rounded-[12px] p-5">
+            <MotionPanel>
             <AlertDialogHeader className="m-0 p-0">
               <div className="flex items-center gap-3">
                 <AlertDialogIcon
@@ -99,11 +105,15 @@ export function ConfirmDialog({
                 size="sm"
                 variant={destructive ? "danger" : "primary"}
                 isDisabled={!matches || busy}
-                onPress={onConfirm}
+                onPress={() => {
+                  if (destructive) playCue("delete");
+                  onConfirm();
+                }}
               >
                 {busy ? intl.formatMessage({ id: "web.components.ui.confirm_dialog.working", defaultMessage: "Working…", description: "Confirm dialog: confirm button label while the action is running" }) : (confirmLabel ?? intl.formatMessage({ id: "web.components.ui.confirm_dialog.confirm", defaultMessage: "Confirm", description: "Confirm dialog: default confirm button label when the caller gives none" }))}
               </Button>
             </AlertDialogFooter>
+            </MotionPanel>
           </AlertDialogDialog>
         </AlertDialogContainer>
       </AlertDialogBackdrop>

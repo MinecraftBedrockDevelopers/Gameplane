@@ -198,3 +198,38 @@ describe("Chip (generic wrapper)", () => {
     expect(backupAwaitingSnapshot(undefined)).toBe(false);
   });
 });
+
+describe("PhaseChip transitioning pulse", () => {
+  it("marks in-transition phases with the transitioning class", () => {
+    render(<PhaseChip phase="Starting" />);
+    const chip = screen.getByText("Starting").closest('[data-slot="chip"]');
+    expect(chip).not.toBeNull();
+    expect(chip!.className).toContain("phase-chip--transitioning");
+  });
+
+  it("marks each in-transition phase", () => {
+    for (const phase of ["Starting", "Stopping", "Suspending", "Resuming", "Receiving"]) {
+      const { unmount } = render(<PhaseChip phase={phase} />);
+      const chip = screen.getByText(phase).closest('[data-slot="chip"]');
+      expect(chip!.className).toContain("phase-chip--transitioning");
+      unmount();
+    }
+  });
+
+  it("leaves settled phases static", () => {
+    for (const phase of ["Running", "Stopped", "Failed", "Pending"]) {
+      const { unmount } = render(<PhaseChip phase={phase} />);
+      const chip = screen.getByText(phase).closest('[data-slot="chip"]');
+      expect(chip!.className).not.toContain("phase-chip--transitioning");
+      unmount();
+    }
+  });
+
+  it("does not pulse the asleep or awaiting-snapshot overlays", () => {
+    const { unmount: u1 } = render(<PhaseChip phase="Suspended" asleep />);
+    expect(screen.getByText("Asleep").closest('[data-slot="chip"]')!.className).not.toContain("phase-chip--transitioning");
+    u1();
+    render(<PhaseChip phase="Succeeded" awaitingSnapshot />);
+    expect(screen.getByText("Awaiting confirmation").closest('[data-slot="chip"]')!.className).not.toContain("phase-chip--transitioning");
+  });
+});

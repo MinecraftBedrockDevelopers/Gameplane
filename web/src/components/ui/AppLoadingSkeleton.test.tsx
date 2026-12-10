@@ -24,4 +24,11 @@ describe("AppLoadingSkeleton", () => {
     render(<AppLoadingSkeleton statCount={2} />);
     expect(screen.getAllByTestId("stat-placeholder")).toHaveLength(2);
   });
+
+  it("sweeps a shimmer across every loading placeholder", () => {
+    render(<AppLoadingSkeleton />);
+    // Every Skeleton in the shell carries the .gp-shimmer utility class.
+    const shimmering = document.querySelectorAll(".gp-shimmer");
+    expect(shimmering.length).toBeGreaterThan(10);
+  });
 });

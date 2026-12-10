@@ -9,6 +9,7 @@ import {
 } from "@heroui/react";
 import { Separator } from "react-aria-components";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { MotionPanel } from "./MotionPanel";
 
 // Root wrapper for dropdown — uses HeroUI Dropdown (which is MenuTriggerPrimitive-based)
 export function DropdownMenu({ children }: { children: ReactNode }) {
@@ -28,9 +29,11 @@ export function DropdownMenuContent({
 }) {
   return (
     <DropdownPopover>
-      <HeroDropdownMenu className={`min-w-56 ${className ?? ""}`}>
-        {children}
-      </HeroDropdownMenu>
+      <MotionPanel>
+        <HeroDropdownMenu className={`min-w-56 ${className ?? ""}`}>
+          {children}
+        </HeroDropdownMenu>
+      </MotionPanel>
     </DropdownPopover>
   );
 }

@@ -22,6 +22,7 @@ import { DeleteServerDialog } from "./DeleteServerDialog";
 import { TransferServerDialog } from "./TransferServerDialog";
 import { WipeServerDialog } from "./WipeServerDialog";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { playCue } from "@/lib/sound";
 
 interface Props {
   target?: ResourceTarget;
@@ -58,21 +59,30 @@ export function ServerActionsMenu({ gs, onDeleted, onTransferred, target: explic
           <DropdownMenuItem
             icon={<Copy className="h-4 w-4" />}
             label={intl.formatMessage({ id: "web.components.server.server_actions_menu.clone_server", defaultMessage: "Clone server", description: "Server actions menu: menu item that opens the Clone server dialog; keep it short" })}
-            onSelect={() => setCloneOpen(true)}
+            onSelect={() => {
+              playCue("click");
+              setCloneOpen(true);
+            }}
             disabled={!canClone}
             hint={canClone ? undefined : intl.formatMessage({ id: "web.components.server.server_actions_menu.requires_operator_role", defaultMessage: "Requires operator role", description: "Server actions menu: hint shown on a disabled item when the user lacks the operator role" })}
           />
           <DropdownMenuItem
             icon={<ArrowRightLeft className="h-4 w-4" />}
             label={intl.formatMessage({ id: "web.components.server.server_actions_menu.transfer_ownership", defaultMessage: "Transfer ownership", description: "Server actions menu: menu item that opens the transfer ownership dialog; disabled with a hint for users without the operator role; keep it short" })}
-            onSelect={() => setTransferOpen(true)}
+            onSelect={() => {
+              playCue("click");
+              setTransferOpen(true);
+            }}
             disabled={!canManage}
             hint={canManage ? undefined : intl.formatMessage({ id: "web.components.server.server_actions_menu.requires_owner_or_operator_role", defaultMessage: "Requires owner or operator role", description: "Server actions menu: hint shown on a disabled item when the user lacks the owner or operator role" })}
           />
           <DropdownMenuItem
             icon={<Eraser className="h-4 w-4" />}
             label={intl.formatMessage({ id: "web.components.server.server_actions_menu.wipe_world_data", defaultMessage: "Wipe world data", description: "Server actions menu: menu item that opens the wipe world data dialog; disabled with a hint for users without owner or operator rights; keep it short" })}
-            onSelect={() => setWipeOpen(true)}
+            onSelect={() => {
+              playCue("click");
+              setWipeOpen(true);
+            }}
             disabled={!canManage}
             hint={canManage ? undefined : intl.formatMessage({ id: "web.components.server.server_actions_menu.requires_owner_or_operator_role", defaultMessage: "Requires owner or operator role", description: "Server actions menu: hint shown on a disabled item when the user lacks the owner or operator role" })}
             destructive
@@ -81,7 +91,10 @@ export function ServerActionsMenu({ gs, onDeleted, onTransferred, target: explic
           <DropdownMenuItem
             icon={<Trash2 className="h-4 w-4" />}
             label={intl.formatMessage({ id: "web.components.server.server_actions_menu.delete_server", defaultMessage: "Delete server", description: "Server actions menu: destructive menu item that opens the delete server dialog; keep it short" })}
-            onSelect={() => setDeleteOpen(true)}
+            onSelect={() => {
+              playCue("click");
+              setDeleteOpen(true);
+            }}
             disabled={!canDelete}
             destructive
           />

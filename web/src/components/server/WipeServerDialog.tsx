@@ -1,4 +1,6 @@
 import { useResourceClient, useResourceTarget, type ResourceTarget } from "@/lib/resourceTarget";
+import { playCue } from "@/lib/sound";
+import { useDialogSound } from "@/lib/useDialogSound";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -47,6 +49,8 @@ export function WipeServerDialog({
     if (open) setConfirmed(false);
   }
 
+  useDialogSound(open);
+
   const wipe = useMutation({
     // The API's :wipe-data body echoes the server name as a typed confirmation.
     mutationFn: () => Servers.wipeData(name, name, ns),
@@ -55,6 +59,7 @@ export function WipeServerDialog({
       onOpenChange(false);
       onWiped?.();
     },
+    onError: () => playCue("error"),
   });
 
   const description: ReactNode = (
@@ -113,7 +118,10 @@ export function WipeServerDialog({
                 size="sm"
                 variant="danger"
                 isDisabled={!confirmed || wipe.isPending}
-                onPress={() => wipe.mutate()}
+                onPress={() => {
+                  playCue("delete");
+                  wipe.mutate();
+                }}
               >
                 {wipe.isPending ? intl.formatMessage({ id: "web.components.server.wipe_server_dialog.working", defaultMessage: "Working…", description: "Wipe server dialog: submit button label while the wipe runs" }) : intl.formatMessage({ id: "web.components.server.wipe_server_dialog.wipe_world_button", defaultMessage: "Wipe world", description: "Wipe server dialog: submit button label" })}
               </Button>
