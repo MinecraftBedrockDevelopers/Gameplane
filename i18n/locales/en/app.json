@@ -6975,6 +6975,10 @@
     "defaultMessage": "Sign out",
     "description": "Sidebar: icon-only button that signs the user out; screen-reader name, not visible on screen; keep it short"
   },
+  "web.components.ui.sound_toggle.sound_effects": {
+    "defaultMessage": "Sound effects",
+    "description": "Sidebar: icon-only button that turns interface sound effects on or off; screen-reader name and tooltip"
+  },
   "web.components.ui.storage_input.unit_label": {
     "defaultMessage": "{name} unit",
     "description": "Storage input: accessible name of the unit select; {name} is the field name, e.g. Storage size"
