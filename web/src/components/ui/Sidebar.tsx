@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useLocation, Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { ShieldCheck, X, LogOut, Palette } from "lucide-react";
@@ -8,6 +9,7 @@ import type { User } from "@/types";
 import { cn } from "@/lib/utils";
 import { AppearanceToggle, type AppearanceMode } from "./AppearanceToggle";
 import { SoundToggle } from "./SoundToggle";
+import { SPRING_SNAPPY, usePrefersReducedMotion } from "@/lib/motion";
 import { useOptionalIntl } from "@/lib/i18n/format";
 
 export interface SidebarNavItem {
@@ -62,6 +64,7 @@ export function Sidebar({
 }: SidebarProps) {
   const intl = useOptionalIntl();
   const { pathname } = useLocation();
+  const reduced = usePrefersReducedMotion();
   const displayName = instanceName?.trim() || intl.formatMessage({ id: "web.components.ui.sidebar.gameplane", defaultMessage: "gameplane", description: "Sidebar: product name shown at the top of the side navigation, with the cluster name beneath it; keep the name as written" });
 
   // Compute which nav item is active (exact vs prefix matching per contract).
@@ -127,15 +130,23 @@ export function Sidebar({
               </div>
               <ul className="flex flex-col gap-0.5">
                 {group.items.map(({ to, label, icon: Icon }) => (
-                  <li key={to}>
+                  <li key={to} className="relative">
+                    {isActive(to) && (
+                      <motion.span
+                        layoutId={`gp-nav-pill-${variant}`}
+                        transition={reduced ? { duration: 0 } : SPRING_SNAPPY}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-md bg-primary/10"
+                      />
+                    )}
                     <Link
                       to={to}
                       onClick={onNavigate}
                       aria-current={isActive(to) ? "page" : undefined}
                       className={cn(
-                        "group flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted transition-colors",
+                        "group relative z-10 flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted transition-colors",
                         "hover:bg-border/60 hover:text-fg",
-                        isActive(to) && "bg-primary/10 text-primary"
+                        isActive(to) && "text-primary"
                       )}
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0" />

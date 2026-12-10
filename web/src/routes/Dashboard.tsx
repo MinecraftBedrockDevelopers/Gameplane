@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Button, Card } from "@heroui/react";
+import { Button } from "@heroui/react";
 import {
   Activity,
   Archive,
@@ -22,6 +22,8 @@ import {
 
 import { StatCard } from "@/components/ui/StatCard";
 import { Meter } from "@/components/ui/Meter";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { BarChart } from "@/components/ui/charts/BarChart";
 import { PhaseChip, backupAwaitingSnapshot } from "@/components/ui/PhaseChip";
 import { GameIcon } from "@/components/ui/GameIcon";
 import { LoadingCard } from "@/components/ui/LoadingCard";
@@ -233,26 +235,29 @@ function FleetStatusCard({
   const intl = useOptionalIntl();
   const serverCountLabel: MessageDescriptor = complete ? COUNT_LABELS.serversCount : COUNT_LABELS.returnedServersCount;
   const stopped = groups.stopped + groups.other;
-  const segments = [
-    { n: groups.running, cls: "bg-success" },
-    { n: stopped, cls: "bg-muted" },
-    { n: groups.failed, cls: "bg-danger" },
-  ].filter((s) => s.n > 0);
   const attention = groups.attention.slice(0, 4);
 
   return (
-    <Card className="min-w-0 space-y-4 p-5">
+    <SpotlightCard className="min-w-0 space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">{intl.formatMessage({ id: "web.routes.dashboard.fleet_status", defaultMessage: "Fleet status", description: "Dashboard: heading of the card showing how many game servers are running, stopped or failed and which ones need attention" })}</h3>
         <span className="text-xs text-muted">{intl.formatMessage(serverCountLabel, { count: groups.total })}</span>
       </div>
 
-      <div className="flex h-2 overflow-hidden rounded-full bg-surface">
-        {groups.total > 0 &&
-          segments.map((s, i) => (
-            <div key={i} className={s.cls} style={{ width: `${(s.n / groups.total) * 100}%` }} />
-          ))}
-      </div>
+      {groups.total > 0 && (
+        <div className="pb-5">
+          <BarChart
+            values={[groups.running, stopped, groups.failed]}
+            labels={[
+              intl.formatMessage(FLEET_STATE_LABELS.running),
+              intl.formatMessage(FLEET_STATE_LABELS.stopped),
+              intl.formatMessage(FLEET_STATE_LABELS.failed),
+            ]}
+            height={56}
+            ariaLabel={intl.formatMessage({ id: "web.routes.dashboard.fleet_by_state", defaultMessage: "Servers by state", description: "Dashboard: accessible name of the bar chart showing how many servers are running, stopped or failed" })}
+          />
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
         <LegendDot cls="bg-success" label={intl.formatMessage({ id: "web.routes.dashboard.legend_running", defaultMessage: "Running {count}", description: "Dashboard: legend label for running servers; {count} is the number" }, { count: groups.running })} />
@@ -274,9 +279,15 @@ function FleetStatusCard({
           ))
         )}
       </div>
-    </Card>
+    </SpotlightCard>
   );
 }
+
+const FLEET_STATE_LABELS = {
+  running: { id: "web.routes.dashboard.state_running", defaultMessage: "Running", description: "Dashboard: label under the running bar in the fleet-by-state chart" },
+  stopped: { id: "web.routes.dashboard.state_stopped", defaultMessage: "Stopped", description: "Dashboard: label under the stopped bar in the fleet-by-state chart" },
+  failed: { id: "web.routes.dashboard.state_failed", defaultMessage: "Failed", description: "Dashboard: label under the failed bar in the fleet-by-state chart" },
+};
 
 function AttentionRow({
   gs,
@@ -352,7 +363,7 @@ function ClusterResourcesCard({
 }) {
   const intl = useOptionalIntl();
   return (
-    <Card className="min-w-0 space-y-4 p-5">
+    <SpotlightCard className="min-w-0 space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">{intl.formatMessage({ id: "web.routes.dashboard.cluster_resources", defaultMessage: "Cluster resources", description: "Dashboard: heading of the card showing CPU, memory and storage use across the clusters the user can see" })}</h3>
         {canViewCluster ? (
@@ -377,14 +388,54 @@ function ClusterResourcesCard({
       </div>
 
       {nodes.length > 0 && (
-        <div className="space-y-2 border-t border-border pt-4">
+        <div className="space-y-3 border-t border-border pt-4">
+          <div className="text-[10px] font-medium uppercase tracking-wider text-muted">{intl.formatMessage({ id: "web.routes.dashboard.usage_by_node", defaultMessage: "Usage by node", description: "Dashboard: small uppercase label above the per-node CPU and memory bar charts in the cluster resources card" })}</div>
+          <NodeUsageCharts nodes={nodes} />
           <div className="text-[10px] font-medium uppercase tracking-wider text-muted">{intl.formatMessage({ id: "web.routes.dashboard.nodes", defaultMessage: "Nodes", description: "Dashboard: small uppercase label above the list of up to four nodes in the cluster resources card" })}</div>
           {nodes.slice(0, 4).map((n) => (
             <NodeRow key={n.name} node={n} />
           ))}
         </div>
       )}
-    </Card>
+    </SpotlightCard>
+  );
+}
+
+// Per-node CPU and memory usage bars (real inventory readings; nodes whose
+// readings are unknown are left out rather than drawn as zero).
+function NodeUsageCharts({ nodes }: { nodes: ClusterNode[] }) {
+  const intl = useOptionalIntl();
+  const visible = nodes.slice(0, 8);
+  const cpuKnown = visible.filter((n) => n.cpu?.used !== undefined && n.cpu?.capacity);
+  const memKnown = visible.filter((n) => n.memory?.used !== undefined && n.memory?.capacity);
+  if (cpuKnown.length === 0 && memKnown.length === 0) return null;
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      {cpuKnown.length > 0 && (
+        <div className="pb-5">
+          <BarChart
+            values={cpuKnown.map((n) => Math.min(100, Math.round(((n.cpu?.used ?? 0) / (n.cpu?.capacity ?? 1)) * 100)))}
+            labels={cpuKnown.map((n) => n.name)}
+            height={56}
+            yMax={100}
+            accentClass="text-accent"
+            ariaLabel={intl.formatMessage({ id: "web.routes.dashboard.cpu", defaultMessage: "CPU", description: "Dashboard: label of the CPU usage bar in the cluster resources card; CPU is a technical term, usually left untranslated" })}
+          />
+        </div>
+      )}
+      {memKnown.length > 0 && (
+        <div className="pb-5">
+          <BarChart
+            values={memKnown.map((n) => Math.min(100, Math.round(((n.memory?.used ?? 0) / (n.memory?.capacity ?? 1)) * 100)))}
+            labels={memKnown.map((n) => n.name)}
+            height={56}
+            yMax={100}
+            accentClass="text-violet"
+            ariaLabel={intl.formatMessage({ id: "web.routes.dashboard.memory", defaultMessage: "Memory", description: "Dashboard: label of the memory usage bar in the cluster resources card" })}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -411,7 +462,7 @@ function NodeRow({ node }: { node: ClusterNode }) {
 function RecentActivityCard({ events }: { events: AuditEvent[] }) {
   const intl = useOptionalIntl();
   return (
-    <Card className="min-w-0 space-y-4 p-5">
+    <SpotlightCard className="min-w-0 space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">{intl.formatMessage({ id: "web.routes.dashboard.recent_activity", defaultMessage: "Recent activity", description: "Dashboard: heading of the card listing the latest audit events; a link to the full audit log sits beside it" })}</h3>
         <Link to="/admin/audit" className="text-xs text-primary hover:underline">{intl.formatMessage({ id: "web.routes.dashboard.view_all", defaultMessage: "View all", description: "Dashboard: link in the recent activity card to the full audit log, and in the recent backups card to the backups page; keep it short" })}</Link>
@@ -425,7 +476,7 @@ function RecentActivityCard({ events }: { events: AuditEvent[] }) {
           ))}
         </div>
       )}
-    </Card>
+    </SpotlightCard>
   );
 }
 
@@ -463,7 +514,7 @@ function RecentBackupsCard({
 }) {
   const intl = useOptionalIntl();
   return (
-    <Card className="min-w-0 space-y-4 p-5">
+    <SpotlightCard className="min-w-0 space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">{intl.formatMessage({ id: "web.routes.dashboard.recent_backups", defaultMessage: "Recent backups", description: "Dashboard: heading of the card listing the latest backups; a link to the backups page sits beside it" })}</h3>
         <Link to="/backups" className="text-xs text-primary hover:underline">{intl.formatMessage({ id: "web.routes.dashboard.view_all", defaultMessage: "View all", description: "Dashboard: link in the recent activity card to the full audit log, and in the recent backups card to the backups page; keep it short" })}</Link>
@@ -479,7 +530,7 @@ function RecentBackupsCard({
           ))}
         </div>
       )}
-    </Card>
+    </SpotlightCard>
   );
 }
 

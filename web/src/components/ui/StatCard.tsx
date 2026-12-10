@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Card } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import { AnimatedNumber } from "./AnimatedNumber";
+import { SpotlightCard } from "./SpotlightCard";
 
 // StatCard renders a stat value with label, optional icon, and optional sub-text.
 // Composes HeroUI Card with Gameplane brand tokens (accent, success, warning, danger, violet).
@@ -33,6 +33,8 @@ export function StatCard({
   accent = "primary",
   warning,
   className,
+  spotlight = true,
+  countUp = true,
 }: {
   label: string;
   value: ReactNode;
@@ -42,9 +44,14 @@ export function StatCard({
   /** Badge text; when set the card shows an amber badge and amber sub-text. */
   warning?: ReactNode;
   className?: string;
+  /** Pointer spotlight + border glow (Phase 5 visual overhaul). */
+  spotlight?: boolean;
+  /** Animate numeric values from zero on mount (reduced motion renders instantly). */
+  countUp?: boolean;
 }) {
   return (
-    <Card
+    <SpotlightCard
+      variant={spotlight ? "spotlight" : "none"}
       className={cn(
         "border border-border bg-surface p-4",
         className,
@@ -61,7 +68,7 @@ export function StatCard({
         )}
       </div>
       <div className="pt-2 font-sans text-2xl font-bold text-foreground">
-        {typeof value === "number" ? <AnimatedNumber value={value} /> : value}
+        {typeof value === "number" ? <AnimatedNumber value={value} countUpOnMount={countUp} /> : value}
       </div>
       {warning && (
         <div className="pt-2">
@@ -78,6 +85,6 @@ export function StatCard({
           {sub}
         </div>
       )}
-    </Card>
+    </SpotlightCard>
   );
 }

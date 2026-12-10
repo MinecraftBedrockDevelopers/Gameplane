@@ -109,8 +109,9 @@ export function LoginPage() {
 
   return (
     <div className="grid h-full grid-cols-1 md:grid-cols-2">
-      <section className="flex items-center justify-center bg-background p-8">
-        <div className="relative w-full max-w-[420px] rounded-[12px] border border-border bg-card p-8">
+      <section className="relative flex items-center justify-center bg-background p-8">
+        <div aria-hidden="true" className="gp-login-glow" />
+        <div className="relative z-10 w-full max-w-[420px] rounded-[12px] border border-border bg-card p-8">
           <div className="absolute right-3 top-3">
             <CompactLanguagePicker />
           </div>

@@ -1,7 +1,7 @@
 import { useResourceClient, useResourceTarget, resourceKey } from "@/lib/resourceTarget";
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
-import { Card } from "@heroui/react";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 import type { GameServer, GameTemplate } from "@/types";
 
@@ -55,7 +55,7 @@ export function ServerStatusCard({
         ? String(status.agent.playersOnline)
         : "—";
     return (
-      <Card className="border border-border bg-card p-0">
+      <SpotlightCard className="border border-border bg-card p-0">
         <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <h3 className="text-[11px] font-semibold uppercase tracking-[1px] text-muted">{intl.formatMessage({ id: "web.components.server.server_status_card.game_status", defaultMessage: "Game status", description: "Server status card: heading of the card that shows the game's status figures" })}</h3>
           <Activity className="h-4 w-4 text-muted" />
@@ -71,14 +71,14 @@ export function ServerStatusCard({
             <GenericStatusRow label={intl.formatMessage({ id: "web.components.server.server_status_card.players", defaultMessage: "Players", description: "Server status card: label of the row showing how many players are online" })} value={players} />
           </dl>
         </div>
-      </Card>
+      </SpotlightCard>
     );
   }
 
   const byId = new Map((readings ?? []).map((r) => [r.id, r]));
 
   return (
-    <Card className="border border-border bg-card p-0">
+    <SpotlightCard className="border border-border bg-card p-0">
       <div className="flex items-center justify-between px-6 pt-5 pb-3">
         <h3 className="text-[11px] font-semibold uppercase tracking-[1px] text-muted">{intl.formatMessage({ id: "web.components.server.server_status_card.game_status", defaultMessage: "Game status", description: "Server status card: heading of the card that shows the game's status figures" })}</h3>
         <Activity className="h-4 w-4 text-muted" />
@@ -109,7 +109,7 @@ export function ServerStatusCard({
           })}
         </dl>
       </div>
-    </Card>
+    </SpotlightCard>
   );
 }
 

@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import {
   Button,
-  Card,
+ 
   CardHeader,
   CardContent,
   Modal,
@@ -56,6 +56,7 @@ import {
   Description,
 } from "@heroui/react";
 
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import type { ActionParamDecl, GameServer, GameTemplate, ServerActionDecl, StatusReading } from "@/types";
 import { type LifecycleVerb } from "@/lib/endpoints";
 import { lifecycleCue, playCue } from "@/lib/sound";
@@ -221,7 +222,7 @@ export function ServerActionsCard({
     const canStop = running || asleep || phase === "Starting" || phase === "Pending";
     const canStart = (phase === "Stopped" || phase === "Suspended" || phase === "Failed") && !asleep;
     return (
-      <Card className="border border-border bg-card p-0">
+      <SpotlightCard className="border border-border bg-card p-0">
         <CardHeader className="flex flex-col gap-0 px-6 pt-5 pb-2">
           <h2 className="text-[11px] font-semibold uppercase tracking-[1px] text-muted">{intl.formatMessage({ id: "web.components.server.server_actions_card.quick_actions", defaultMessage: "Quick actions", description: "Server actions card: heading of the card that holds the server's quick action buttons" })}</h2>
         </CardHeader>
@@ -263,7 +264,7 @@ export function ServerActionsCard({
             <LifecycleButton icon={Terminal} label={intl.formatMessage({ id: "web.components.server.server_actions_card.open_console", defaultMessage: "Open console", description: "Server actions card: button that opens the server's console; keep it short" })} onClick={onOpenConsole} />
           )}
         </CardContent>
-      </Card>
+      </SpotlightCard>
     );
   }
 
@@ -315,7 +316,7 @@ export function ServerActionsCard({
   };
 
   return (
-    <Card className="border border-border bg-card p-0">
+    <SpotlightCard className="border border-border bg-card p-0">
       <CardHeader className="flex flex-col gap-0 px-6 pt-5 pb-2">
         <h2 className="text-[11px] font-semibold uppercase tracking-[1px] text-muted">{intl.formatMessage({ id: "web.components.server.server_actions_card.quick_actions", defaultMessage: "Quick actions", description: "Server actions card: heading of the card that holds the server's quick action buttons" })}</h2>
       </CardHeader>
@@ -387,7 +388,7 @@ export function ServerActionsCard({
           onRun={(params) => run.mutate({ action: active, params })}
         />
       )}
-    </Card>
+    </SpotlightCard>
   );
 }
 

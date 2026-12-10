@@ -52,4 +52,19 @@ describe("BarChart", () => {
     const { container } = render(<BarChart values={[]} />);
     expect(container.querySelector("svg")).toBeNull();
   });
+
+  it("renders category labels under the bars", () => {
+    const { container } = render(<BarChart values={[2, 4]} labels={"a b".split(" ")} />);
+    const labels = Array.from(container.querySelectorAll(".absolute.top-full span"));
+    expect(labels).toHaveLength(2);
+    expect(labels[0].textContent).toBe("a");
+    expect(labels[1].textContent).toBe("b");
+  });
+
+  it("honors a fixed yMax for percentage series", () => {
+    const { container } = render(<BarChart values={[50]} height={100} yMax={100} showValueLabels={false} />);
+    const bar = container.querySelector("path")!;
+    // 50 of 100 → bar top at half the height.
+    expect(bar.getAttribute("d")).toContain("50");
+  });
 });

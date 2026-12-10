@@ -49,6 +49,9 @@ export default defineConfig({
   workers: 1,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
+    // Screenshots and visual diffs must be deterministic: disable OS-level
+    // animations and the UI overhaul motion for capture runs.
+    reducedMotion: "reduce",
     baseURL: "http://localhost:5173",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

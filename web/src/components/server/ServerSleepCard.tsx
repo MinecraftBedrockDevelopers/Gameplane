@@ -1,5 +1,5 @@
 import { CalendarClock, Megaphone, Moon } from "lucide-react";
-import { Card } from "@heroui/react";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 import type { GameServer } from "@/types";
 import { formatRelative, capitalize } from "@/lib/utils";
@@ -31,7 +31,7 @@ export function ServerSleepCard({ gs }: { gs?: GameServer }) {
   const neverSleeps = reason === "this game reports no player count";
 
   return (
-    <Card className="border border-border bg-card p-0">
+    <SpotlightCard className="border border-border bg-card p-0">
       {/* Header */}
       <div className="flex items-center justify-between px-6 pt-5 pb-3">
         <h3 className="text-[11px] font-semibold uppercase tracking-[1px] text-muted">{intl.formatMessage({ id: "web.components.server.server_sleep_card.sleep", defaultMessage: "Sleep", description: "Server sleep card: heading of the card that shows the server's sleep state" })}</h3>
@@ -153,6 +153,6 @@ export function ServerSleepCard({ gs }: { gs?: GameServer }) {
           </>
         )}
       </div>
-    </Card>
+    </SpotlightCard>
   );
 }

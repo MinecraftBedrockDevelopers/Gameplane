@@ -24,6 +24,17 @@ describe("AnimatedNumber", () => {
     expect(screen.getByText("42")).toBeInTheDocument();
   });
 
+  it("counts up from zero on mount with countUpOnMount", () => {
+    render(<AnimatedNumber value={42} countUpOnMount />);
+    expect(screen.getByText("0")).toBeInTheDocument();
+  });
+
+  it("renders the final value instantly on mount under reduced motion even with countUpOnMount", () => {
+    stubReducedMotion(true);
+    render(<AnimatedNumber value={42} countUpOnMount />);
+    expect(screen.getByText("42")).toBeInTheDocument();
+  });
+
   it("renders the final value instantly under reduced motion, even on updates", () => {
     stubReducedMotion(true);
     const { rerender } = render(<AnimatedNumber value={10} />);

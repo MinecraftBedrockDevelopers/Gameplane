@@ -18,6 +18,7 @@ import { useInstallation } from "@/lib/useInstallation";
 import type { User } from "@/types";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/ui/AppShell";
+import { PageTransition } from "@/components/ui/PageTransition";
 import { Sidebar, type SidebarNavGroup } from "@/components/ui/Sidebar";
 import { TopBar } from "@/components/ui/TopBar";
 import { Breadcrumbs, buildCrumbs } from "@/components/ui/Breadcrumbs";
@@ -287,7 +288,9 @@ export function AppLayout() {
           <div role="note" className="border-b border-border bg-surface px-4 py-3 text-sm text-muted sm:px-6">
             <strong className="font-medium text-foreground">{intl.formatMessage({ id: "web.components.app_layout.central_management_lead", defaultMessage: "Central management.", description: "Bold lead-in of the central-management note shown above page content" })}</strong> {intl.formatMessage({ id: "web.components.app_layout.this_catalog_account_or_installation", defaultMessage: "This catalog, account or installation setting belongs to the central Gameplane installation. Server actions use each server’s cluster.", description: "App layout: note shown when central management applies; catalog, account or installation settings belong to the central installation, while server actions use each server's cluster" })}</div>
         )}
-        <Outlet />
+        <PageTransition locationKey={pathname}>
+          <Outlet />
+        </PageTransition>
       </AppShell>
 
       {/* Mobile off-canvas drawer — rendered outside AppShell so it never

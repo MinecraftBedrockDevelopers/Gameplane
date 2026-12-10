@@ -9967,6 +9967,10 @@
     "defaultMessage": "Everything looks healthy.",
     "description": "Dashboard: Needs attention message when the fleet is complete and nothing needs attention"
   },
+  "web.routes.dashboard.fleet_by_state": {
+    "defaultMessage": "Servers by state",
+    "description": "Dashboard: accessible name of the bar chart showing how many servers are running, stopped or failed"
+  },
   "web.routes.dashboard.fleet_status": {
     "defaultMessage": "Fleet status",
     "description": "Dashboard: heading of the card showing how many game servers are running, stopped or failed and which ones need attention"
@@ -10146,6 +10150,10 @@
   "web.routes.dashboard.target_and_time": {
     "defaultMessage": "{target} · {when}",
     "description": "Dashboard: line under a backup; {target} is the cluster and namespace label, {when} the relative time"
+  },
+  "web.routes.dashboard.usage_by_node": {
+    "defaultMessage": "Usage by node",
+    "description": "Dashboard: small uppercase label above the per-node CPU and memory bar charts in the cluster resources card"
   },
   "web.routes.dashboard.vcpus": {
     "defaultMessage": "vCPUs",

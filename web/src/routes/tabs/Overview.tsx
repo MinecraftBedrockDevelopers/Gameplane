@@ -319,6 +319,12 @@ function useMetricHistory(value: number | undefined, max = 32): number[] {
   return hist;
 }
 
+const TREND_ARIA = {
+  id: "web.routes.tabs.overview.usage_trend",
+  defaultMessage: "{label} trend",
+  description: "Overview: accessible name of the per-card usage trend chart; {label} is the card label (CPU, Memory or Disk)",
+};
+
 function ResourceCard({
   label,
   icon,
@@ -349,6 +355,7 @@ function ResourceCard({
     violet: "text-violet",
   }[accent ?? "primary"];
   const history = useMetricHistory(trend);
+  const intl = useOptionalIntl();
   return (
     <Card className="flex flex-col gap-2 border border-border bg-card p-4">
       <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.5px] text-muted">
@@ -356,7 +363,13 @@ function ResourceCard({
         <span className="text-muted">{icon}</span>
       </div>
       <div className="font-mono text-2xl font-bold text-foreground">{value}</div>
-      <AreaChart data={history} height={24} interactive={false} accentClass={accentText} />
+      <AreaChart
+        data={history}
+        height={64}
+        accentClass={accentText}
+        ariaLabel={intl.formatMessage(TREND_ARIA, { label })}
+        formatValue={(v) => intl.formatNumber(v / 100, { style: "percent", maximumFractionDigits: 0 })}
+      />
       {progress !== undefined && (
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--default)]">
           <div

@@ -11,10 +11,14 @@ export interface BarChartProps {
   accentClass?: string;
   /** Rounded value labels above the bars; defaults to on. */
   showValueLabels?: boolean;
+  /** Category labels rendered under each bar (caller supplies i18n'd text). */
+  labels?: string[];
   /** Formats the labels; defaults to the rounded integer. */
   formatValue?: (value: number) => string;
   /** Accessible name for the plot. */
   ariaLabel?: string;
+  /** Fixed top of the value domain (e.g. 100 for percentages). */
+  yMax?: number;
   className?: string;
 }
 
@@ -28,12 +32,14 @@ export function BarChart({
   height = 48,
   accentClass = "text-accent",
   showValueLabels = true,
+  labels,
   formatValue,
   ariaLabel,
+  yMax,
   className,
 }: BarChartProps) {
   const [hover, setHover] = useState<number | null>(null);
-  const rects = useMemo(() => barLayout(values, 100, height), [values, height]);
+  const rects = useMemo(() => barLayout(values, 100, height, 4, yMax !== undefined ? { yMax } : {}), [values, height, yMax]);
 
   if (values.length === 0) return null;
 
@@ -69,6 +75,19 @@ export function BarChart({
               style={{ left: `${rect.x + rect.width / 2}%`, top: -16 }}
             >
               {format(values[i])}
+            </span>
+          ))}
+        </div>
+      )}
+      {labels && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-full flex">
+          {rects.map((rect, i) => (
+            <span
+              key={i}
+              className="absolute -translate-x-1/2 whitespace-nowrap text-[10px] text-muted"
+              style={{ left: `${rect.x + rect.width / 2}%`, top: 4 }}
+            >
+              {labels[i] ?? ""}
             </span>
           ))}
         </div>
