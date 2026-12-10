@@ -133,7 +133,7 @@ export function DashboardPage() {
         <LoadingCard message={intl.formatMessage({ id: "web.routes.dashboard.loading_dashboard", defaultMessage: "Loading dashboard…", description: "Dashboard: loading text shown in place of the dashboard cards while the data loads" })} />
       ) : (
         <>
-          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-5">
+          <div className="gp-reveal grid gap-2 md:grid-cols-2 xl:grid-cols-5">
             <StatCard
               label={intl.formatMessage({ id: "web.routes.dashboard.running", defaultMessage: "Running", description: "Dashboard: label of the summary card counting running game servers" })}
               icon={<Activity className="h-4 w-4" />}

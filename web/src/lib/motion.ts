@@ -11,6 +11,9 @@ import type { Transition, Variants } from "motion/react";
 /** Soft spring for enters and expands (drawers, sheets, large surfaces). */
 export const SPRING_SOFT: Transition = { type: "spring", stiffness: 170, damping: 26, mass: 1 };
 
+/** Raw spring params matching SPRING_SOFT, for useSpring(config) call sites. */
+export const SPRING_SOFT_PARAMS = { stiffness: 170, damping: 26, mass: 1 } as const;
+
 /** Snappy spring for small controls (menus, chips, buttons). */
 export const SPRING_SNAPPY: Transition = { type: "spring", stiffness: 420, damping: 32 };
 

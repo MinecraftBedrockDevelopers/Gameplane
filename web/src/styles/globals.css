@@ -807,3 +807,71 @@ input:-webkit-autofill:focus {
 .range:disabled::-moz-range-thumb { border-color: var(--muted); }
 .range:disabled::-moz-range-progress { background: var(--muted); }
 
+/* --- UI overhaul Phase 2: micro-interaction utilities ------------------- */
+/* Every animation here respects prefers-reduced-motion with an instant
+   fallback (the guards below disable them entirely, not just shorten). */
+
+/* Skeleton shimmer: HeroUI v3 Skeleton renders a static block, so loading
+   placeholders get a soft highlight sweep via .gp-shimmer. */
+@keyframes gp-shimmer {
+  0% { background-position: -150% 0; }
+  100% { background-position: 250% 0; }
+}
+.gp-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--foreground) 10%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: gp-shimmer 1.8s ease-in-out infinite;
+}
+
+/* Phase chip pulse: in-transition phases (Starting, Stopping, Suspending,
+   Resuming, Receiving) breathe until they settle. The class is set by
+   PhaseChip.tsx; the dot is the animated element. */
+@keyframes gp-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.78); }
+}
+.phase-chip--transitioning .phase-chip__dot {
+  animation: gp-pulse 1.6s ease-in-out infinite;
+}
+
+/* Card grid reveal: fade-up stagger when the grid mounts (the dashboard and
+   servers grids render after their loading state, so mount == in view).
+   Scoped via .gp-reveal on the grid container; children need no markup. */
+@keyframes gp-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.gp-reveal > * {
+  opacity: 0;
+  animation: gp-fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.gp-reveal > *:nth-child(1) { animation-delay: 0ms; }
+.gp-reveal > *:nth-child(2) { animation-delay: 60ms; }
+.gp-reveal > *:nth-child(3) { animation-delay: 120ms; }
+.gp-reveal > *:nth-child(4) { animation-delay: 180ms; }
+.gp-reveal > *:nth-child(5) { animation-delay: 240ms; }
+.gp-reveal > *:nth-child(n+6) { animation-delay: 300ms; }
+
+/* Table rows: smooth the hover background HeroUI applies (cosmetic only —
+   no structure or layout change to HeroUI Table). */
+table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-shimmer,
+  .gp-reveal > *,
+  .phase-chip--transitioning .phase-chip__dot {
+    animation: none;
+  }
+  .gp-reveal > * {
+    opacity: 1;
+  }
+}
+

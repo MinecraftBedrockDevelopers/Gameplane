@@ -33,6 +33,10 @@ const phaseColorMap: Record<string, PhaseColor> = {
   Failed: "danger",
 };
 
+// In-transition phases breathe (see .phase-chip--transitioning in globals.css);
+// settled and attention states stay static.
+const TRANSITIONING_PHASES = new Set(["Starting", "Stopping", "Suspending", "Resuming", "Receiving"]);
+
 // Generic Chip wrapper for badge use cases. dot renders the status-pill look
 // (soft tint, leading dot, row text size) used by PhaseChip.
 export function Chip({ color = "default", size = "sm", dot = false, children, className }: {
@@ -101,6 +105,7 @@ export function PhaseChip({ phase, asleep, awaitingSnapshot, className }: {
   const p = phase ?? "Pending";
   const label = phaseLabel(intl, asleep ? "Asleep" : awaitingSnapshot ? "AwaitingSnapshot" : p);
   const color = awaitingSnapshot ? "warning" : phaseColorMap[p] ?? "default";
+  const transitioning = !asleep && !awaitingSnapshot && TRANSITIONING_PHASES.has(p);
 
   return (
     <HeroChip
@@ -110,7 +115,7 @@ export function PhaseChip({ phase, asleep, awaitingSnapshot, className }: {
       data-color={color}
       data-asleep={asleep}
       data-awaiting-snapshot={awaitingSnapshot}
-      className={["phase-chip", className].filter(Boolean).join(" ")}
+      className={["phase-chip", transitioning && "phase-chip--transitioning", className].filter(Boolean).join(" ")}
     >
       <span aria-hidden="true" className="phase-chip__dot" />
       <span>{label}</span>

@@ -7,6 +7,7 @@ import {
 } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { MotionPanel } from "./MotionPanel";
 
 interface FilterPopoverProps {
   /**
@@ -96,6 +97,7 @@ export function FilterPopover({
         </Popover.Trigger>
       )}
       <Popover.Content className={cn("w-[280px] max-w-[calc(100vw-2rem)] max-h-[min(36rem,80vh)] overflow-y-auto bg-surface p-1", contentClassName)}>
+        <MotionPanel>
         <div className="space-y-0">
           {fields && <div className="space-y-3 px-2 py-2">{fields}</div>}
           {fields && (games.length > 0 || namespaces.length > 0) && <Separator className="my-1" />}
@@ -177,6 +179,7 @@ export function FilterPopover({
             >{intl.formatMessage({ id: "web.components.ui.filter_popover.apply", defaultMessage: "Apply", description: "Filter popover: button that applies the chosen filters; keep it short" })}</Button>
           </div>
         </div>
+        </MotionPanel>
       </Popover.Content>
     </Popover>
   );

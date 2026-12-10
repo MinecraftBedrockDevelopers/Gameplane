@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { targetKey, targetLabel, targetSearch, useFleetServers, type FleetTarget } from "@/lib/fleet";
 import { useOptionalIntl } from "@/lib/i18n/format";
+import { MotionPanel } from "./MotionPanel";
 
 /**
  * GlobalSearch provides a server search dropdown with keyboard navigation.
@@ -139,6 +140,7 @@ export function GlobalSearch(): JSX.Element {
         placement="bottom start"
         className="w-72 overflow-hidden rounded-md border border-border bg-background p-0 shadow-lg"
       >
+        <MotionPanel>
         {data?.partial && <p role="status" className="px-3 py-2 text-xs text-warning">{intl.formatMessage({ id: "web.components.ui.global_search.search_results_are_partial", defaultMessage: "Search results are partial.", description: "Global search: status note at the top of the results list saying some results may be missing" })}</p>}
         <ul role="listbox" id="global-search-results" className="max-h-72 overflow-auto">
           {matches.length === 0 ? (
@@ -178,6 +180,7 @@ export function GlobalSearch(): JSX.Element {
             ))
           )}
         </ul>
+        </MotionPanel>
       </PopoverContent>
     </div>
   );
